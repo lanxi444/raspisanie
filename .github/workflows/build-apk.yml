@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -26,6 +28,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'release' || !contains(github.event.release.body, 'apk:')
     runs-on: ubuntu-latest
 
     steps:
@@ -42,6 +45,7 @@ jobs:
             VERSION="${GITHUB_REF#refs/tags/v}"
           else
             VERSION="${{ inputs.version }}"
+            if [[ -z "$VERSION" ]]; then VERSION="${{ github.event.release.tag_name }}"; fi
           fi
           VERSION="${VERSION#v}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -129,7 +133,7 @@ jobs:
           if-no-files-found: error
 
       - name: Create GitHub Release
-        if: github.event_name == 'push' || inputs.create_release
+        if: github.event_name == 'push' || github.event_name == 'release' || inputs.create_release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
@@ -146,9 +150,10 @@ jobs:
           draft: false
           prerelease: false
           make_latest: true
+          fail_on_unmatched_files: true
 
       - name: Commit app-version.json
-        if: github.event_name == 'push' || inputs.create_release
+        if: github.event_name == 'push' || github.event_name == 'release' || inputs.create_release
         shell: bash
         env:
           VERSION: ${{ steps.version.outputs.version }}
