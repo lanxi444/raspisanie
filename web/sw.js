@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE = 'raspisanie1788-pwa-v1';
+var CACHE = 'raspisanie1788-pwa-v2';
 var ROOT = new URL('../', self.location.href).href;
 var CORE = [
   './',
@@ -9,7 +9,10 @@ var CORE = [
   './app.js',
   './manifest.json',
   ROOT + 'schedule.json',
-  ROOT + 'version.json'
+  ROOT + 'version.json',
+  ROOT + 'www/assets/icon-180.png',
+  ROOT + 'www/assets/icon-192.png',
+  ROOT + 'www/assets/icon-512.png'
 ];
 
 self.addEventListener('install', function (event) {

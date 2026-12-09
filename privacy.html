@@ -3,151 +3,167 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07070f">
+<meta name="theme-color" content="#141218">
 <title>Политика конфиденциальности · Расписание школы № 1788</title>
 <style>
   :root {
     color-scheme: dark;
-    --bg: #07070f;
-    --surface: rgba(20,20,38,.76);
-    --text: #f4f3ff;
-    --muted: #aaa6c9;
-    --dim: #777394;
-    --primary: #8b5cf6;
-    --secondary: #22d3ee;
-    --accent: #f472b6;
-    --border: rgba(255,255,255,.12);
+    --primary: #d0bcff;
+    --on-primary: #381e72;
+    --primary-container: #4f378b;
+    --on-primary-container: #eaddff;
+    --surface: #141218;
+    --surface-low: #1d1b20;
+    --surface-container: #211f26;
+    --surface-high: #2b2930;
+    --outline: #938f99;
+    --outline-variant: #49454f;
+    --on-surface: #e6e0e9;
+    --on-surface-variant: #cac4d0;
+    --r-lg: 24px;
+    --r-md: 16px;
   }
   html[data-theme="light"] {
     color-scheme: light;
-    --bg: #f7f5ff;
-    --surface: rgba(255,255,255,.82);
-    --text: #17142b;
-    --muted: #625c85;
-    --dim: #8b86a8;
-    --border: rgba(23,20,43,.12);
+    --primary: #6750a4;
+    --on-primary: #ffffff;
+    --primary-container: #eaddff;
+    --on-primary-container: #21005d;
+    --surface: #fef7ff;
+    --surface-low: #f7f2fa;
+    --surface-container: #f3edf7;
+    --surface-high: #ece6f0;
+    --outline: #79747e;
+    --outline-variant: #cac4d0;
+    --on-surface: #1d1b20;
+    --on-surface-variant: #49454f;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    line-height: 1.65;
+    min-height: 100dvh;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
-  body::before {
-    content: "";
-    position: fixed; inset: -15%; z-index: -1;
-    background:
-      radial-gradient(circle at 20% 0%, rgba(139,92,246,.3), transparent 34%),
-      radial-gradient(circle at 90% 15%, rgba(34,211,238,.22), transparent 30%),
-      radial-gradient(circle at 50% 100%, rgba(244,114,182,.16), transparent 34%);
-    filter: blur(28px);
+  a { color: var(--primary); }
+  h1, h2, p, ul { margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { width: min(820px, calc(100% - 28px)); margin: 0 auto; padding: 24px 0 50px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .top a { color: var(--on-surface-variant); text-decoration: none; font-size: 13px; }
+  .top a:hover { color: var(--primary); }
+  .theme-btn {
+    display: grid; place-items: center;
+    width: 40px; height: 40px;
+    border: 0; border-radius: 50%;
+    background: var(--surface-high); color: var(--on-surface);
   }
-  .wrap { width: min(860px, calc(100% - 28px)); margin: 0 auto; padding: 30px 0 60px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
-  .top a { color: var(--muted); text-decoration: none; font-size: 12px; }
-  button {
-    border: 1px solid var(--border); border-radius: 999px;
-    background: var(--surface); color: var(--text);
-    padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer;
-  }
+  .theme-btn svg { width: 20px; height: 20px; fill: currentColor; }
   .hero {
     padding: 26px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--outline-variant);
     border-radius: 28px;
-    background: var(--surface);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 0 44px rgba(139,92,246,.18);
+    background: var(--surface-container);
   }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .badge { padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(139,92,246,.35); background: rgba(139,92,246,.12); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-  h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 44px); line-height: 1; letter-spacing: -.055em; }
-  .grad { background: linear-gradient(100deg, #a78bfa, #22d3ee 45%, #f472b6 75%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lead { margin: 0; color: var(--muted); font-size: 13px; }
+  .tag {
+    display: inline-flex; align-items: center;
+    padding: 5px 11px; margin-bottom: 12px;
+    border-radius: 999px;
+    background: var(--surface-high); color: var(--on-surface-variant);
+    font-size: 11.5px; font-weight: 600;
+  }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; letter-spacing: -.035em; font-weight: 700; }
+  .lead { margin-top: 10px; color: var(--on-surface-variant); font-size: 14px; }
   section {
     margin-top: 12px;
-    padding: 18px 20px;
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
+    padding: 20px 22px;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--r-lg);
+    background: var(--surface-low);
   }
-  h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: -.02em; }
-  p, li { color: var(--muted); font-size: 12.5px; }
-  p { margin: 0 0 8px; }
-  ul { margin: 6px 0 0; padding-left: 18px; }
-  li { margin: 4px 0; }
-  b { color: var(--text); }
-  a { color: var(--secondary); }
+  h2 { font-size: 16px; font-weight: 650; margin-bottom: 8px; }
+  p, li { color: var(--on-surface-variant); font-size: 13.5px; }
+  p + p { margin-top: 8px; }
+  ul { margin-top: 8px; padding-left: 20px; }
+  li { margin: 5px 0; }
+  b { color: var(--on-surface); font-weight: 650; }
+  code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-high);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+  }
   .note {
-    margin-top: 20px;
-    padding: 18px;
-    border: 2px dashed var(--accent);
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(244,114,182,.12), rgba(163,230,53,.07));
-    color: var(--text);
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--r-md);
+    background: var(--surface-container);
+    color: var(--on-surface);
     font-size: 13px;
-    font-weight: 700;
     text-align: center;
   }
-  .note small { display: block; margin-top: 6px; color: var(--muted); font-weight: 500; }
-  footer { margin-top: 24px; color: var(--dim); font-size: 10.5px; text-align: center; }
+  .note small { display: block; margin-top: 6px; color: var(--on-surface-variant); font-size: 12px; }
+  .foot { margin-top: 22px; color: var(--on-surface-variant); font-size: 12px; text-align: center; }
+  .foot a { color: var(--on-surface-variant); text-decoration: none; }
+  .foot a:hover { color: var(--primary); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <a href="index.html">← На главную</a>
-    <button id="themeBtn" type="button">🌗 Тема</button>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
   </div>
 
   <header class="hero">
-    <div class="badges">
-      <span class="badge">🔐 152-ФЗ</span>
-      <span class="badge">🇷🇺 РФ</span>
-      <span class="badge">🧠 open source</span>
-      <span class="badge">🚫 без аналитики</span>
-    </div>
-    <h1>Политика <span class="grad">конфиденциальности</span></h1>
-    <p class="lead">Как проект «Расписание школы № 1788» относится к данным. Коротко, по делу и по 152-ФЗ.</p>
+    <span class="tag">152-ФЗ · Российская Федерация</span>
+    <h1>Политика конфиденциальности</h1>
+    <p class="lead">Как проект «Расписание школы № 1788» обращается с данными пользователей. Кратко и по существу.</p>
   </header>
 
   <section>
     <h2>1. Оператор и контакты</h2>
-    <p>Оператор проекта: авторы <b>Текунов Д. А.</b> и <b>Цуканов М. И.</b> Проект некоммерческий, открытый, без регистрации и без личных кабинетов.</p>
-    <p>Связь по вопросам данных: <a href="https://github.com/lanxi444/raspisanie/issues" target="_blank" rel="noopener">GitHub Issues</a>. Почтовый адрес для официальных обращений в проекте не публикуется; используй Issues.</p>
+    <p>Оператор проекта: авторы <b>Текунов Д. А.</b> и <b>Цуканов М. И.</b> Проект некоммерческий и открытый, без регистрации и личных кабинетов.</p>
+    <p>Связь по вопросам обработки данных: <a href="https://github.com/lanxi444/raspisanie/issues" target="_blank" rel="noopener">GitHub Issues</a>. Отдельный почтовый адрес для официальных обращений в проекте не публикуется; используйте Issues.</p>
   </section>
 
   <section>
     <h2>2. Какие данные обрабатываются</h2>
     <ul>
-      <li><b>Приложение не собирает</b> ФИО, телефон, почту, геолокацию, контакты, фото и школьные оценки.</li>
-      <li>Настройки (выбранный класс, подгруппы, тема, день) хранятся <b>локально</b> в браузере или приложении: <code>localStorage</code>.</li>
+      <li>Приложение <b>не собирает</b> ФИО, телефон, почту, геолокацию, контакты, фото и школьные оценки.</li>
+      <li>Настройки (выбранный класс, подгруппы, тема, день) хранятся <b>локально</b> в браузере или приложении через <code>localStorage</code>.</li>
       <li>Service worker хранит <b>кэш</b> страниц и файлов расписания на устройстве.</li>
-      <li>Сервер проекта не получает и не хранит твои настройки. Данные не передаются третьим лицам.</li>
+      <li>Сервер проекта не получает и не хранит настройки пользователя. Данные не передаются третьим лицам.</li>
     </ul>
   </section>
 
   <section>
     <h2>3. Цель и правовые основания</h2>
-    <p>Данные используются только для отображения расписания и сохранения твоих настроек. Правовое основание — <b>согласие пользователя</b> и исполнение функций приложения (ст. 6 152-ФЗ). Согласие считается данным при использовании приложения; его можно отозвать, удалив данные в настройках браузера.</p>
+    <p>Данные используются только для отображения расписания и сохранения настроек. Правовое основание — <b>согласие пользователя</b> и исполнение функций приложения (ст. 6 152-ФЗ). Согласие считается данным при использовании приложения; его можно отозвать, удалив данные в настройках браузера.</p>
   </section>
 
   <section>
     <h2>4. Хранение и срок</h2>
-    <p>Данные хранятся на твоём устройстве до очистки хранилища браузера, удаления приложения или сброса настроек. Оператор не имеет к ним доступа и не может их восстановить.</p>
+    <p>Данные хранятся на устройстве пользователя до очистки хранилища браузера, удаления приложения или сброса настроек. Оператор не имеет к ним доступа и не может их восстановить.</p>
   </section>
 
   <section>
     <h2>5. Cookies и кэш</h2>
-    <p>Приложение не ставит рекламные cookies и не использует трекеры. Кэш service worker и <code>localStorage</code> — технические, не рекламные. Хостинг GitHub Pages может обрабатывать IP и технические логи по своей политике; это не контролируется проектом.</p>
+    <p>Приложение не ставит рекламные cookies и не использует трекеры. Кэш service worker и <code>localStorage</code> являются техническими, не рекламными. Хостинг GitHub Pages может обрабатывать IP-адрес и технические логи по своей политике; это не контролируется проектом.</p>
   </section>
 
   <section>
     <h2>6. Права пользователя</h2>
     <ul>
-      <li>узнать, какие данные хранятся — они находятся в твоём браузере;</li>
+      <li>узнать, какие данные хранятся — они находятся в браузере пользователя;</li>
       <li>изменить или удалить их — через настройки приложения или очистку данных сайта;</li>
       <li>отозвать согласие — удалив локальные данные;</li>
       <li>обратиться с вопросом через GitHub Issues.</li>
@@ -161,22 +177,23 @@
 
   <section>
     <h2>8. Изменения политики</h2>
-    <p>Политика может обновляться вместе с проектом. Актуальная версия всегда на этой странице. Существенные изменения будут отмечены в GitHub-репозитории.</p>
+    <p>Политика может обновляться вместе с проектом. Актуальная версия всегда на этой странице. Существенные изменения отмечаются в GitHub-репозитории.</p>
   </section>
 
   <div class="note">
-    ⚠️ Эта страница сгенерирована ИИ-слопом
-    <small>Она составлена по пунктам 152-ФЗ, но не является юридическим заключением. Для официальных документов нужна проверка юристом.</small>
+    Страница подготовлена с использованием ИИ и не является юридическим заключением.
+    <small>Материал составлен по пунктам 152-ФЗ; для официальных документов требуется проверка юристом.</small>
   </div>
 
-  <footer>© 2026 Расписание школы № 1788 · MIT · <a href="index.html">Главная</a> · <a href="web/index.html">PWA</a></footer>
+  <div class="foot">© 2026 Расписание школы № 1788 · MIT · <a href="index.html">Главная</a> · <a href="web/index.html">Веб-версия</a></div>
 </div>
 <script>
   (function () {
     var root = document.documentElement;
     var saved = null;
     try { saved = localStorage.getItem('r1788.theme'); } catch (e) {}
-    root.dataset.theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    root.dataset.theme = saved === 'light' ? 'light' : saved === 'dark' ? 'dark'
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.getElementById('themeBtn').addEventListener('click', function () {
       var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
