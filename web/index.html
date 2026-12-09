@@ -6,10 +6,30 @@
 <meta name="theme-color" content="#0c0c0c">
 <meta name="description" content="Расписание школы № 1788: классы, подгруппы, звонки. Офлайн PWA.">
 <title>Расписание школы № 1788</title>
-<link rel="manifest" href="manifest.json?v=3">
+<script>
+  (function () {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+    var flag = 'r1788.swreset.v4';
+    try { if (localStorage.getItem(flag) === '1') return; } catch (e) { return; }
+    try { localStorage.setItem(flag, '1'); } catch (e) {}
+    var jobs = [];
+    if (navigator.serviceWorker.getRegistrations) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+        return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+      }));
+    }
+    if (window.caches) {
+      jobs.push(caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+      }));
+    }
+    Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+  })();
+</script>
+<link rel="manifest" href="manifest.json?v=4">
 <link rel="icon" href="../www/assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="../www/assets/icon-180.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -44,6 +64,6 @@
 <div id="modalRoot"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 ﻿'use strict';
 
-var CACHE = 'raspisanie1788-pwa-v3';
+var CACHE = 'raspisanie1788-pwa-v4';
 var ROOT = new URL('../', self.location.href).href;
 var CORE = [
   './',
@@ -15,12 +15,16 @@ var CORE = [
   ROOT + 'www/assets/icon-512.png'
 ];
 
+function cacheOne(cache, url) {
+  return fetch(url, { cache: 'reload' }).then(function (response) {
+    if (response && response.ok) return cache.put(url, response.clone());
+  }).catch(function () {});
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return Promise.all(CORE.map(function (url) {
-        return cache.add(url).catch(function () {});
-      }));
+      return Promise.all(CORE.map(function (url) { return cacheOne(cache, url); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -39,6 +43,13 @@ function isData(url) {
   return /\/schedule\.json$/.test(url.pathname) || /\/version\.json$/.test(url.pathname);
 }
 
+function fromCache(request, fallback) {
+  return caches.match(request, { ignoreSearch: true }).then(function (cached) {
+    if (cached) return cached;
+    return fallback;
+  });
+}
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') return;
@@ -46,47 +57,24 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (isData(url)) {
-    event.respondWith(
-      fetch(request).then(function (response) {
-        var copy = response.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
-        return response;
-      }).catch(function () {
-        return caches.match(request, { ignoreSearch: true }).then(function (cached) {
-          return cached || new Response('{}', { headers: { 'Content-Type': 'application/json' } });
-        });
-      })
-    );
-    return;
-  }
-
-  if (request.destination === 'document') {
-    event.respondWith(
-      fetch(request).then(function (response) {
-        var copy = response.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
-        return response;
-      }).catch(function () {
-        return caches.match(request, { ignoreSearch: true }).then(function (cached) {
-          return cached || caches.match('./index.html', { ignoreSearch: true });
-        });
-      })
-    );
-    return;
-  }
+  var isDocument = request.destination === 'document';
 
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(function (cached) {
-      if (cached) return cached;
-      return fetch(request).then(function (response) {
-        if (response && response.status === 200) {
-          var copy = response.clone();
-          caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
-        }
-        return response;
+    fetch(request, { cache: 'no-store' }).then(function (response) {
+      if (response && response.status === 200) {
+        var copy = response.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+      }
+      return response;
+    }).catch(function () {
+      if (isData(url)) {
+        return fromCache(request, new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
+      }
+      if (isDocument) return fromCache(request, null).then(function (cached) {
+        return cached || caches.match('./index.html', { ignoreSearch: true }) ||
+          new Response('', { status: 504, statusText: 'Offline' });
       });
+      return fromCache(request, new Response('', { status: 504, statusText: 'Offline' }));
     })
   );
 });
-

@@ -626,7 +626,7 @@
               '<span>Авторы: Текунов Д. А., Цуканов М. И.</span>' +
               '<span>Данные расписания: schedule.json · версия ' + (data ? esc(data.version || '—') : '—') + '</span>' +
               '<span>Настройки хранятся только на этом устройстве.</span>' +
-              '<span class="ver">Веб-версия · Material 3</span>' +
+              '<span class="ver">Веб-версия · PWA</span>' +
             '</div>' +
           '</div>' +
         '</section>' +
