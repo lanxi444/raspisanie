@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 echo ============================================================
 echo  Create PRIVATE GitHub repo and push "Raspisanie 1788"
-echo  Authorization: browser (GitHub CLI)
+echo  Authorization: browser (Windows Credential Manager)
 echo ============================================================
 echo.
 

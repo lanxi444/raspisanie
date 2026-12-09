@@ -118,6 +118,7 @@ if ([string]::IsNullOrWhiteSpace($branch)) {
 }
 
 $remote = "https://github.com/$ghUser/$Repo.git"
+$web = "https://github.com/$ghUser/$Repo"
 $remotes = @(& git remote)
 if ($remotes -contains "origin") { & git remote remove origin | Out-Null }
 & git remote add origin $remote
@@ -142,5 +143,5 @@ if ($pushCode -ne 0) {
 
 Write-Host "[6/6] Done."
 Write-Host ""
-Write-Host "Private repository: $remote" -ForegroundColor Green
+Write-Host "Private repository: $web" -ForegroundColor Green
 exit 0
