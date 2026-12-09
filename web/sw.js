@@ -1,6 +1,6 @@
-'use strict';
+﻿'use strict';
 
-var CACHE = 'raspisanie1788-pwa-v2';
+var CACHE = 'raspisanie1788-pwa-v3';
 var ROOT = new URL('../', self.location.href).href;
 var CORE = [
   './',
@@ -53,7 +53,7 @@ self.addEventListener('fetch', function (event) {
         caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
         return response;
       }).catch(function () {
-        return caches.match(request).then(function (cached) {
+        return caches.match(request, { ignoreSearch: true }).then(function (cached) {
           return cached || new Response('{}', { headers: { 'Content-Type': 'application/json' } });
         });
       })
@@ -68,8 +68,8 @@ self.addEventListener('fetch', function (event) {
         caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
         return response;
       }).catch(function () {
-        return caches.match(request).then(function (cached) {
-          return cached || caches.match('./index.html');
+        return caches.match(request, { ignoreSearch: true }).then(function (cached) {
+          return cached || caches.match('./index.html', { ignoreSearch: true });
         });
       })
     );
@@ -77,7 +77,7 @@ self.addEventListener('fetch', function (event) {
   }
 
   event.respondWith(
-    caches.match(request).then(function (cached) {
+    caches.match(request, { ignoreSearch: true }).then(function (cached) {
       if (cached) return cached;
       return fetch(request).then(function (response) {
         if (response && response.status === 200) {
@@ -89,3 +89,4 @@ self.addEventListener('fetch', function (event) {
     })
   );
 });
+
