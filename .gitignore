@@ -32,7 +32,3 @@ desktop.ini
 *.tmp
 *.bak
 __pycache__/
-
-# local github token (do not commit)
-github-token.txt
-.github-token
