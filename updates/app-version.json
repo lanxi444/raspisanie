@@ -1,8 +1,8 @@
 {
   "app": "raspisanie-1788",
   "version": "1.4.2",
-  "versionCode": 6,
-  "publishedAt": "2026-12-09T09:06:24Z",
-  "apkUrl": "",
-  "notes": "Выбор класса при первом запуске; полные ФИО и кабинеты педагогов из docx."
+  "versionCode": 1003,
+  "publishedAt": "2026-12-09T10:12:41.849796+00:00",
+  "apkUrl": "https://github.com/lanxi444/raspisanie/releases/download/v1.4.2/raspisanie-1788-1.4.2.apk",
+  "notes": "РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЃР±РѕСЂРєР° СЂР°СЃРїРёСЃР°РЅРёСЏ С€РєРѕР»С‹ в„– 1788."
 }
