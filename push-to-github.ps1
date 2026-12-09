@@ -12,90 +12,104 @@ if ([string]::IsNullOrWhiteSpace($Repo)) {
   $Repo = "raspisanie-1788"
 }
 
-function Find-Gh {
-  $cmd = Get-Command gh -ErrorAction SilentlyContinue
-  if ($cmd) { return $cmd.Source }
-
-  $paths = @(
-    (Join-Path $env:ProgramFiles "GitHub CLI\gh.exe"),
-    (Join-Path ${env:ProgramFiles(x86)} "GitHub CLI\gh.exe"),
-    (Join-Path $env:LOCALAPPDATA "Programs\GitHub CLI\gh.exe"),
-    (Join-Path $env:LOCALAPPDATA "Raspisanie1788\gh\bin\gh.exe")
-  )
-  foreach ($p in $paths) {
-    if ($p -and (Test-Path $p)) { return $p }
+function Get-GitHubCredential {
+  $inputText = "protocol=https`nhost=github.com`n`n"
+  try {
+    $lines = $inputText | git credential fill 2>$null
+  } catch {
+    return $null
   }
+  if ($LASTEXITCODE -ne 0 -or -not $lines) { return $null }
+  $user = (($lines | Where-Object { $_ -like "username=*" }) -replace "^username=", "").Trim()
+  $token = (($lines | Where-Object { $_ -like "password=*" }) -replace "^password=", "").Trim()
+  if ([string]::IsNullOrWhiteSpace($token)) { return $null }
+  return @{ User = $user; Token = $token }
+}
 
-  $portableRoot = Join-Path $env:LOCALAPPDATA "Raspisanie1788\gh"
-  if (Test-Path $portableRoot) {
-    $found = Get-ChildItem -Path $portableRoot -Filter gh.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($found) { return $found.FullName }
+function Get-GitHubUser([string]$Token) {
+  $headers = @{
+    Authorization = "Bearer $Token"
+    Accept = "application/vnd.github+json"
+    "User-Agent" = "raspisanie-1788-push"
   }
+  try {
+    $me = Invoke-RestMethod -Method Get -Uri "https://api.github.com/user" -Headers $headers
+    if ($me.login) { return $me.login }
+  } catch {}
   return $null
 }
 
-function Install-GhPortable {
-  Write-Host "[3/6] GitHub CLI not found. Downloading portable gh.exe..."
-  $api = Invoke-RestMethod -Uri "https://api.github.com/repos/cli/cli/releases/latest" -Headers @{ "User-Agent" = "raspisanie-1788-push" }
-  $asset = $api.assets | Where-Object { $_.name -like "gh_*_windows_amd64.zip" } | Select-Object -First 1
-  if (-not $asset) {
-    throw "Cannot find GitHub CLI Windows archive in the latest release."
-  }
-  $root = Join-Path $env:LOCALAPPDATA "Raspisanie1788\gh"
-  $zip = Join-Path $env:TEMP $asset.name
-  if (Test-Path $root) { Remove-Item -Path $root -Recurse -Force }
-  New-Item -ItemType Directory -Path $root -Force | Out-Null
-  Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing
-  Expand-Archive -Path $zip -DestinationPath $root -Force
-  Remove-Item -Path $zip -Force -ErrorAction SilentlyContinue
-  $gh = Get-ChildItem -Path $root -Filter gh.exe -Recurse | Select-Object -First 1
-  if (-not $gh) {
-    throw "gh.exe not found after unpacking."
-  }
-  return $gh.FullName
+Write-Host "[3/6] Linking GitHub account via Windows Credential Manager..."
+$helper = (& git config --global credential.helper) 2>$null
+if ([string]::IsNullOrWhiteSpace(($helper -join ""))) {
+  & git config --global credential.helper manager
 }
 
-$gh = Find-Gh
-if (-not $gh) {
-  $winget = Get-Command winget -ErrorAction SilentlyContinue
-  if ($winget) {
-    Write-Host "[3/6] Installing GitHub CLI via winget..."
-    & winget install --id GitHub.cli --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-    $gh = Find-Gh
+$cred = Get-GitHubCredential
+$ghUser = if ($cred) { Get-GitHubUser $cred.Token } else { $null }
+
+if (-not $ghUser) {
+  Write-Host "      Browser login..."
+  try {
+    & git credential-manager github login --web
+  } catch {
+    Write-Host "[ERROR] Git Credential Manager not found. Install Git for Windows." -ForegroundColor Red
+    exit 1
   }
+  $cred = Get-GitHubCredential
+  $ghUser = if ($cred) { Get-GitHubUser $cred.Token } else { $null }
 }
-if (-not $gh) {
-  $gh = Install-GhPortable
+
+if (-not $ghUser) {
+  Write-Host "      Token expired. Re-linking account..."
+  & git credential-manager github login --web --force
+  $cred = Get-GitHubCredential
+  $ghUser = if ($cred) { Get-GitHubUser $cred.Token } else { $null }
 }
-if (-not $gh) {
-  Write-Host "[ERROR] Cannot find or install GitHub CLI." -ForegroundColor Red
+
+if (-not $ghUser) {
+  Write-Host "[ERROR] Cannot log in to GitHub." -ForegroundColor Red
   exit 1
 }
-Write-Host "      GitHub CLI: $gh"
 
-Write-Host "[4/6] Checking GitHub authorization..."
-$authOk = $false
-$oldEap = $ErrorActionPreference
-$ErrorActionPreference = "SilentlyContinue"
-try {
-  $null = & $gh auth status 2>&1
-  $authOk = ($LASTEXITCODE -eq 0)
-} catch {
-  $authOk = $false
+$token = $cred.Token
+Write-Host "      Account: $ghUser"
+Write-Host "      Repository: $Repo"
+
+$headers = @{
+  Authorization = "Bearer $token"
+  Accept = "application/vnd.github+json"
+  "User-Agent" = "raspisanie-1788-push"
 }
-$ErrorActionPreference = $oldEap
+$body = @{
+  name = $Repo
+  private = $true
+  description = "Offline schedule of School 1788"
+  has_issues = $true
+  has_wiki = $false
+} | ConvertTo-Json
 
-if (-not $authOk) {
-  Write-Host "      Opening browser for GitHub login..."
-  & $gh auth login --hostname github.com --git-protocol https --web
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host "[ERROR] GitHub authorization failed." -ForegroundColor Red
+Write-Host "[4/6] Creating PRIVATE repository..."
+try {
+  Invoke-RestMethod -Method Post -Uri "https://api.github.com/user/repos" -Headers $headers -Body $body | Out-Null
+  Write-Host "      Repository created."
+} catch {
+  $status = $null
+  try { $status = [int]$_.Exception.Response.StatusCode } catch {}
+  if ($status -eq 422) {
+    Write-Host "      Repository already exists. Making sure it is private..."
+    try {
+      Invoke-RestMethod -Method Patch -Uri "https://api.github.com/repos/$ghUser/$Repo" -Headers $headers -Body $body | Out-Null
+      Write-Host "      Repository is private."
+    } catch {
+      Write-Host "[ERROR] Cannot set repository to private." -ForegroundColor Red
+      exit 1
+    }
+  } else {
+    Write-Host "[ERROR] GitHub API error: $status" -ForegroundColor Red
     exit 1
   }
 }
-$ErrorActionPreference = "SilentlyContinue"
-& $gh auth setup-git *> $null
-$ErrorActionPreference = $oldEap
 
 $branch = (& git branch --show-current).Trim()
 if ([string]::IsNullOrWhiteSpace($branch)) {
@@ -103,31 +117,30 @@ if ([string]::IsNullOrWhiteSpace($branch)) {
   $branch = "main"
 }
 
-Write-Host "[5/6] Creating PRIVATE repository and pushing..."
+$remote = "https://github.com/$ghUser/$Repo.git"
 $remotes = @(& git remote)
 if ($remotes -contains "origin") { & git remote remove origin | Out-Null }
-& $gh repo create $Repo --private --source=. --remote=origin --push
-if ($LASTEXITCODE -ne 0) {
-  Write-Host "      Repository already exists. Making sure it is private..."
-  & $gh repo view $Repo *> $null
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host "[ERROR] Cannot create repository or push." -ForegroundColor Red
-    exit 1
-  }
-  & $gh repo edit $Repo --visibility private *> $null
-  $user = (& $gh api user --jq ".login").Trim()
-  $remotes = @(& git remote)
-  if ($remotes -contains "origin") { & git remote remove origin | Out-Null }
-  & git remote add origin "https://github.com/$user/$Repo.git"
+& git remote add origin $remote
+
+Write-Host "[5/6] Pushing to $branch..."
+& git push -u origin $branch
+$pushCode = $LASTEXITCODE
+
+if ($pushCode -ne 0) {
+  Write-Host "      Retrying with account token..."
+  $authRemote = "https://{0}:{1}@github.com/{0}/{2}.git" -f $ghUser, $token, $Repo
+  & git remote set-url origin $authRemote
   & git push -u origin $branch
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host "[ERROR] Push to existing repository failed." -ForegroundColor Red
-    exit 1
-  }
+  $pushCode = $LASTEXITCODE
+  & git remote set-url origin $remote
 }
 
-$url = (& $gh repo view $Repo --json url --jq ".url").Trim()
+if ($pushCode -ne 0) {
+  Write-Host "[ERROR] Push failed." -ForegroundColor Red
+  exit 1
+}
+
 Write-Host "[6/6] Done."
 Write-Host ""
-Write-Host "Private repository: $url" -ForegroundColor Green
+Write-Host "Private repository: $remote" -ForegroundColor Green
 exit 0
