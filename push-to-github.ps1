@@ -74,8 +74,18 @@ if (-not $gh) {
 Write-Host "      GitHub CLI: $gh"
 
 Write-Host "[4/6] Checking GitHub authorization..."
-& $gh auth status *> $null
-if ($LASTEXITCODE -ne 0) {
+$authOk = $false
+$oldEap = $ErrorActionPreference
+$ErrorActionPreference = "SilentlyContinue"
+try {
+  $null = & $gh auth status 2>&1
+  $authOk = ($LASTEXITCODE -eq 0)
+} catch {
+  $authOk = $false
+}
+$ErrorActionPreference = $oldEap
+
+if (-not $authOk) {
   Write-Host "      Opening browser for GitHub login..."
   & $gh auth login --hostname github.com --git-protocol https --web
   if ($LASTEXITCODE -ne 0) {
@@ -83,7 +93,9 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
   }
 }
+$ErrorActionPreference = "SilentlyContinue"
 & $gh auth setup-git *> $null
+$ErrorActionPreference = $oldEap
 
 $branch = (& git branch --show-current).Trim()
 if ([string]::IsNullOrWhiteSpace($branch)) {
