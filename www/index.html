@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta name="description" content="Расписание школы № 1788 — офлайн-приложение с классами, подгруппами, звонками и уведомлениями.">
+  <title>Расписание школы № 1788</title>
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="assets/icon-180.png" alt="" width="46" height="46" aria-hidden="true">
+        <div class="brand-text">
+          <h1>Расписание</h1>
+          <p id="topSub">7 Л · учебная неделя</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <select id="classSelect" class="chip class-select" aria-label="Класс" title="Выбрать класс"></select>
+        <button id="modeBtn" class="chip" type="button" title="Переключить отображение подгрупп">Мои подгруппы</button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Настройки" title="Настройки">
+          <img src="assets/icons/settings.svg" alt="" width="19" height="19">
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="scheduleView" class="view">
+        <div id="dayTabs" class="day-tabs" role="tablist" aria-label="День недели"></div>
+        <div id="week" class="week" aria-live="polite"></div>
+        <div id="emptyState" class="empty" hidden></div>
+      </section>
+
+      <section id="settingsView" class="view" hidden></section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/palettes.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

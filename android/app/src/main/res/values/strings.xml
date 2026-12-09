@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Расписание 1788</string>
+    <string name="title_activity_main">Расписание 1788</string>
+    <string name="widget_next_name">Следующий урок</string>
+    <string name="widget_today_name">Расписание на сегодня</string>
+    <string name="widget_next_description">Ближайший урок и время до звонка</string>
+    <string name="widget_today_description">Все уроки на сегодня</string>
+    <string name="package_name">ru.raspisanie7l.app</string>
+    <string name="custom_url_scheme">ru.raspisanie7l.app</string>
+</resources>

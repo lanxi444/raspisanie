@@ -1,0 +1,188 @@
+name: build-apk
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Р’РµСЂСЃРёСЏ Р±РµР· v, РЅР°РїСЂРёРјРµСЂ 1.4.0"
+        required: true
+        default: "1.4.2"
+        type: string
+      create_release:
+        description: "РЎРѕР·РґР°С‚СЊ GitHub Release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="${{ inputs.version }}"
+          fi
+          VERSION="${VERSION#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Set Android version
+        id: android_version
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i "s/versionCode [0-9]*/versionCode ${CODE}/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${VERSION}\"/" android/app/build.gradle
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        shell: bash
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release/raspisanie-1788-${VERSION}.apk"
+          ls -lh release
+
+      - name: Update app-version.json
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.android_version.outputs.code }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          version = os.environ["VERSION"]
+          code = int(os.environ["VERSION_CODE"])
+          repo = os.environ["GITHUB_REPOSITORY"]
+          data = {
+              "app": "raspisanie-1788",
+              "version": version,
+              "versionCode": code,
+              "publishedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "apkUrl": f"https://github.com/{repo}/releases/download/v{version}/raspisanie-1788-{version}.apk",
+              "notes": "РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЃР±РѕСЂРєР° СЂР°СЃРїРёСЃР°РЅРёСЏ С€РєРѕР»С‹ в„– 1788."
+          }
+          with open("updates/app-version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raspisanie-1788-${{ steps.version.outputs.version }}
+          path: |
+            release/*.apk
+            updates/app-version.json
+            updates/schedule.json
+            updates/version.json
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: github.event_name == 'push' || inputs.create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Р Р°СЃРїРёСЃР°РЅРёРµ С€РєРѕР»С‹ в„– 1788 В· ${{ steps.version.outputs.version }}"
+          body: |
+            apk: `raspisanie-1788-${{ steps.version.outputs.version }}.apk`
+            РІРµСЂСЃРёСЏ: `${{ steps.version.outputs.version }}`
+            СЃР±РѕСЂРєР°: `${{ steps.android_version.outputs.code }}`
+          files: |
+            release/raspisanie-1788-${{ steps.version.outputs.version }}.apk
+            updates/app-version.json
+            updates/schedule.json
+            updates/version.json
+          draft: false
+          prerelease: false
+          make_latest: true
+
+      - name: Commit app-version.json
+        if: github.event_name == 'push' || inputs.create_release
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.android_version.outputs.code }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="${{ github.event.repository.default_branch }}"
+          git restore updates/app-version.json 2>/dev/null || git checkout -- updates/app-version.json 2>/dev/null || true
+          git fetch origin "$BRANCH"
+          git checkout "$BRANCH"
+          git pull --ff-only origin "$BRANCH"
+          python3 - <<'PY'
+          import json, os, datetime
+          version = os.environ["VERSION"]
+          code = int(os.environ["VERSION_CODE"])
+          repo = os.environ["GITHUB_REPOSITORY"]
+          data = {
+              "app": "raspisanie-1788",
+              "version": version,
+              "versionCode": code,
+              "publishedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "apkUrl": f"https://github.com/{repo}/releases/download/v{version}/raspisanie-1788-{version}.apk",
+              "notes": "РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЃР±РѕСЂРєР° СЂР°СЃРїРёСЃР°РЅРёСЏ С€РєРѕР»С‹ в„– 1788."
+          }
+          with open("updates/app-version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          PY
+          git add updates/app-version.json
+          if git diff --cached --quiet; then
+            echo "app-version.json Р±РµР· РёР·РјРµРЅРµРЅРёР№"
+          else
+            git commit -m "chore: update app-version.json for v${VERSION}"
+            git push origin "$BRANCH"
+          fi
+
