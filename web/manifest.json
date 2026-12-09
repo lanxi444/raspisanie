@@ -1,0 +1,41 @@
+{
+  "name": "Расписание школы № 1788",
+  "short_name": "1788",
+  "description": "Офлайн-расписание школы № 1788: классы, подгруппы, звонки.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070f",
+  "theme_color": "#07070f",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "../www/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../www/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../www/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Открыть расписание",
+      "url": "./",
+      "icons": [{ "src": "../www/assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

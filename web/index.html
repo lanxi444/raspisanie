@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070f">
+<meta name="description" content="Офлайн-расписание школы № 1788: классы, подгруппы, звонки. PWA.">
+<title>Расписание 1788 · PWA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../www/assets/icon-192.png">
+<link rel="apple-touch-icon" href="../www/assets/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img src="../www/assets/icon-192.png" alt="">
+      <span><b>Расписание 1788</b><small id="classLabel">загрузка…</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="installBtn" type="button" title="Установить приложение" hidden>⬇️</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему">🌗</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero glass">
+      <div class="badge-row">
+        <span class="badge">⚡ offline pwa</span>
+        <span class="badge hot">🧠 ai slop</span>
+        <span class="badge">🛡️ без сервера</span>
+      </div>
+      <h1>Твоё расписание.<br><span class="grad">Без интернета.</span></h1>
+      <p class="lead">55 классов, подгруппы, звонки и неоновый вайб. Данные живут на устройстве, а не на сервере.</p>
+
+      <div class="controls">
+        <label class="field">
+          <span>Класс</span>
+          <select id="classSelect" aria-label="Класс"></select>
+        </label>
+        <button class="btn primary" id="modeBtn" type="button">Мои подгруппы</button>
+      </div>
+
+      <details class="group-box" id="groupBox">
+        <summary>🧩 Мои подгруппы <span id="groupCount">0</span></summary>
+        <div id="groupPanel" class="group-panel"></div>
+      </details>
+    </section>
+
+    <div class="status-line">
+      <span class="status" id="status">⏳ загружаем расписание…</span>
+      <span class="status" id="versionBadge">📅 версия —</span>
+    </div>
+
+    <nav class="day-tabs" id="dayTabs" aria-label="День недели"></nav>
+
+    <section class="week" id="week" aria-live="polite"></section>
+
+    <section class="extra-grid">
+      <article class="card glass">
+        <span class="emoji">📲</span>
+        <h3>Установи на экран</h3>
+        <p>iPhone: Safari → «Поделиться» → «На экран "Домой"». Android: Chrome → «Установить приложение».</p>
+        <button class="btn ghost small" type="button" id="installHelp">Как установить</button>
+      </article>
+      <article class="card glass">
+        <span class="emoji">🛡️</span>
+        <h3>Приватность</h3>
+        <p>Нет аккаунтов и аналитики. Только localStorage и кэш service worker.</p>
+        <a class="btn ghost small" href="../privacy.html">Политика</a>
+      </article>
+      <article class="card glass">
+        <span class="emoji">⭐</span>
+        <h3>Open source</h3>
+        <p>MIT, GitHub, Issues. Форкай и делай лучше.</p>
+        <a class="btn ghost small" href="https://github.com/lanxi444/raspisanie-1788" target="_blank" rel="noopener">GitHub</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Расписание школы № 1788 · MIT · PWA</span>
+    <span><a href="../index.html">Главная</a> · <a href="../privacy.html">Конфиденциальность</a></span>
+  </footer>
+</div>
+
+<div class="modal" id="installModal" hidden>
+  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <h2 id="installTitle">Установка 📲</h2>
+    <p>PWA ставится прямо с сайта. Интернет после установки не нужен.</p>
+    <div class="step"><b>1</b><span><b>iPhone / iPad:</b> Safari → «Поделиться» → «На экран "Домой"» → «Добавить».</span></div>
+    <div class="step"><b>2</b><span><b>Android:</b> Chrome → меню ⋮ → «Установить приложение».</span></div>
+    <div class="step"><b>3</b><span>Открой с домашнего экрана. Готово.</span></div>
+    <div class="modal-actions"><button class="btn primary" type="button" id="installModalClose">Понятно</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
